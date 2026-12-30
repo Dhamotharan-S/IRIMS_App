@@ -10,12 +10,17 @@ jobs:
     runs-on: windows-latest
     steps:
       - uses: actions/checkout@v5
-      - name: Say hello
-        run: echo "Workflow is running"
+
+      - name: Set up .NET
+        uses: actions/setup-dotnet@v5
+        with:
+          dotnet-version: 10.0.x
+
+      - name: Build and publish
+        run: dotnet publish IRIMS_App/IRIMS_App.csproj -c Release -o dist
 
       - name: Upload build files
-        uses: actions/upload-artifact@v5
+        uses: actions/upload-artifact@v6
         with:
           name: build-output
           path: dist/
-      
