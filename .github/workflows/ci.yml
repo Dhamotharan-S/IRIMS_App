@@ -24,3 +24,23 @@ jobs:
         with:
           name: build-output
           path: dist/
+          retention-days: 7
+
+  deploy:
+    needs: build
+    if: github.event_name == 'push'
+    runs-on: [self-hosted, windows]
+    steps:
+      - name: Download build files
+        uses: actions/download-artifact@v8
+        with:
+          name: build-output
+          path: dist
+
+      - name: Copy to app folder and run
+        run: |
+          $target = "C:\apps\irims"
+          New-Item -ItemType Directory -Force $target | Out-Null
+          Remove-Item "$target\*" -Recurse -Force
+          Copy-Item "dist\*" $target -Recurse -Force
+          dotnet "$target\IRIMS_App.dll"
